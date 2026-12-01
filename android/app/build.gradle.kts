@@ -1,6 +1,5 @@
 import java.io.FileInputStream
 import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -70,4 +69,8 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+flutter {
+    source = "../.."
 }
