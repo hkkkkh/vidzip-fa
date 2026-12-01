@@ -17,6 +17,18 @@ pluginManagement {
     }
 }
 
+// ffmpeg-kit native AARs (com.arthenica) were removed from Maven
+// Central; the Aliyun mirror still hosts them. Without this the
+// ffmpeg_kit_flutter_full_gpl dependency cannot resolve.
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://maven.aliyun.com/repository/public")
+    }
+}
+
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
     id("com.android.application") version "9.3.1" apply false
