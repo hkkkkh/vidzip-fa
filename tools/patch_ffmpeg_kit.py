@@ -67,25 +67,37 @@ def find_plugin_file() -> str:
     return matches[-1]
 
 
+def patch_file(path: str, replacements: list) -> None:
+    src = open(path, encoding="utf-8").read()
+    for label, old, new in replacements:
+        if old not in src:
+            sys.exit(f"PATCH FAILED: anchor not found for {label} in {path}")
+        src = src.replace(old, new, 1)
+    open(path, "w", encoding="utf-8").write(src)
+
+
 def main() -> None:
     path = find_plugin_file()
-    src = open(path, encoding="utf-8").read()
-
-    for label, old, new in [
+    patch_file(path, [
         ("registerWith", OLD_REGISTER_WITH, ""),
         ("init signature", OLD_INIT_SIG, NEW_INIT_SIG),
         ("init branch", OLD_BRANCH, NEW_BRANCH),
         ("onAttachedToActivity caller", OLD_CALLER, NEW_CALLER),
-    ]:
-        if old not in src:
-            sys.exit(f"PATCH FAILED: anchor not found for {label} in {path}")
-        src = src.replace(old, new, 1)
-
-    if "Registrar" in src:
+    ])
+    if "Registrar" in open(path, encoding="utf-8").read():
         sys.exit(f"PATCH FAILED: Registrar still present in {path}")
-
-    open(path, "w", encoding="utf-8").write(src)
     print(f"Patched {path}: v1 embedding removed.")
+
+    # The plugin compiles against android-33, but its transitive
+    # AndroidX deps (fragment 1.7.1, activity 1.9.0, ...) require
+    # compileSdk >= 34 (AGP checkReleaseAarMetadata). Bump to 36.
+    android_dir = path.split("/android/src/")[0] + "/android"
+    build_gradle = os.path.join(android_dir, "build.gradle")
+    patch_file(build_gradle, [
+        ("compileSdkVersion", "compileSdkVersion 33", "compileSdkVersion 36"),
+        ("targetSdkVersion", "targetSdkVersion 33", "targetSdkVersion 36"),
+    ])
+    print(f"Patched {build_gradle}: compileSdk/targetSdk 33 -> 36.")
 
 
 if __name__ == "__main__":
