@@ -1,5 +1,6 @@
 import java.io.FileInputStream
 import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -23,13 +24,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    // AGP 9 requires the Kotlin JVM target to match the Java target
-    // (17); the kotlin { compilerOptions {} } block below alone did
-    // not take effect in CI (compileReleaseKotlin stayed on 1.8).
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17
     }
 
     signingConfigs {
@@ -66,9 +60,11 @@ android {
 }
 
 kotlin {
-    compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-    }
+    // AGP 9 requires the Kotlin JVM target to match the Java target
+    // (17); compilerOptions.jvmTarget alone did not take effect in CI
+    // (compileReleaseKotlin stayed on 1.8), so use the toolchain
+    // the AGP error message itself recommends.
+    jvmToolchain(17)
 }
 
 flutter {
