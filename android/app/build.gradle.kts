@@ -17,8 +17,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "app.videocompressor.fa"
-    // permission_handler_android requires compileSdk 37+
-    compileSdk = 37
+    compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
