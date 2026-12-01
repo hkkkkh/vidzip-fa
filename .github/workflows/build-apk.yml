@@ -71,7 +71,7 @@ jobs:
       - name: Get Flutter dependencies
         run: flutter pub get
 
-    - name: Patch ffmpeg_kit for Flutter v2 embedding
+      - name: Patch ffmpeg_kit for Flutter v2 embedding
         run: python3 tools/patch_ffmpeg_kit.py
 
       - name: Build release APK (arm64)
