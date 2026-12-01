@@ -57,11 +57,8 @@ jobs:
         with:
           gradle-version: "9.5.0"
 
-      - name: Regenerate Gradle wrapper + local.properties
+      - name: Prepare Gradle wrapper + local.properties
         run: |
-          cd android
-          gradle wrapper --gradle-version 9.5.0
-          cd ..
           chmod +x android/gradlew
           echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
 
