@@ -66,7 +66,7 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+            "platforms;android-36" "platforms;android-37" "build-tools;36.0.0" "ndk;28.2.13676358"
 
       - name: Get Flutter dependencies
         run: flutter pub get
