@@ -1,12 +1,16 @@
 import 'dart:io';
 
+import 'package:ffmpeg_kit_flutter_full_gpl/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter_full_gpl/return_code.dart';
 import 'package:flutter/material.dart';
-import 'package:video_thumbnail/video_thumbnail.dart';
 
 import '../../../util/format.dart';
 
 /// Small video thumbnail (original's VideoThumbnailCard), with an
 /// optional duration badge. Thumbnail is cached next to the video.
+/// Generated with FFmpeg (1s in, 640px wide JPEG) instead of the
+/// video_thumbnail plugin, whose Android build uses jcenter(),
+/// removed in Gradle 9.
 class VideoThumbnailCard extends StatefulWidget {
   final String videoPath;
   final Duration? duration;
@@ -42,15 +46,19 @@ class _VideoThumbnailCardState extends State<VideoThumbnailCard> {
 
   Future<void> _load() async {
     try {
-      final dir = Directory(widget.videoPath).parent.path;
-      final path = await VideoThumbnail.thumbnailFile(
-        video: widget.videoPath,
-        thumbnailPath: dir,
-        imageFormat: ImageFormat.JPEG,
-        maxWidth: 640,
-        quality: 75,
-      );
-      if (mounted) setState(() => _thumbPath = path);
+      final videoFile = File(widget.videoPath);
+      final dir = videoFile.parent.path;
+      final base = videoFile.uri.pathSegments.last.split('.').first;
+      final thumbPath = '$dir/${base}_thumb.jpg';
+      if (!File(thumbPath).existsSync()) {
+        final session = await FFmpegKit.execute(
+          '-y -ss 1 -i "${widget.videoPath}" -vframes 1 '
+          '-vf scale=640:-2 -q:v 5 "$thumbPath"',
+        );
+        final rc = await session.getReturnCode();
+        if (!ReturnCode.isSuccess(rc)) return;
+      }
+      if (mounted) setState(() => _thumbPath = thumbPath);
     } catch (_) {}
   }
 
