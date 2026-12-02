@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../l10n/strings.dart';
 import '../../../shared/services/settings_service.dart';
@@ -9,16 +7,14 @@ import '../../../util/format.dart';
 
 /// Settings page, replicating the original's Settings screen
 /// (user's screenshot): header with back arrow, then the sections
-/// Appearance (Theme), Language (Language), About (Privacy Policy,
-/// Rate App). The green PREMIUM VERSION card is omitted — the clone
-/// has no paid tier. Theme, Language (Persian only), Privacy Policy
-/// and Rate App rows keep the original's style.
+/// Appearance (Theme), Language (Language), About (Version only —
+/// the user asked Privacy Policy / Rate App / Share App removed).
+/// The green PREMIUM VERSION card is omitted — the clone has no
+/// paid tier. Theme, Language (Persian only) and Version rows keep
+/// the original's style.
 class SettingsPage extends StatelessWidget {
   final SettingsService settings;
   const SettingsPage({super.key, required this.settings});
-
-  static const _playUrl =
-      'https://play.google.com/store/apps/details?id=app.videocompressor.fa';
 
   @override
   Widget build(BuildContext context) {
@@ -55,40 +51,9 @@ class SettingsPage extends StatelessWidget {
               const _SectionDivider(),
               _SectionHeader(S.about),
               _Row(
-                icon: const Icon(Icons.privacy_tip_outlined, size: 26),
-                title: S.privacyPolicy,
-                onTap: () => _showPrivacyPolicy(context),
-                showChevron: true,
-              ),
-              const Divider(height: 1),
-              _Row(
-                icon: const Icon(Icons.star_border, size: 26),
-                title: S.rateApp,
-                onTap: () => _openPlayPage(context),
-                showChevron: true,
-              ),
-              const Divider(height: 1),
-              _Row(
-                icon: const Icon(Icons.share, size: 26),
-                title: S.shareApp,
-                onTap: () {
-                  SharePlus.instance.share(
-                    ShareParams(text: '${S.appName}\n$_playUrl'),
-                  );
-                },
-                showChevron: true,
-              ),
-              const Divider(height: 1),
-              _Row(
                 icon: const Icon(Icons.info_outline, size: 26),
                 title: S.version,
                 subtitle: faDigits('1.0.0'),
-              ),
-              const Divider(height: 1),
-              _Row(
-                icon: const Icon(Icons.restart_alt, size: 26),
-                title: S.resetSettings,
-                onTap: () => _confirmReset(context),
               ),
             ],
           );
@@ -147,67 +112,6 @@ class SettingsPage extends StatelessWidget {
         );
       },
     );
-  }
-
-  void _showPrivacyPolicy(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(S.privacyPolicy,
-              style: const TextStyle(fontFamily: 'Vazirmatn')),
-          content: Text(
-            S.privacyPolicyText,
-            style: const TextStyle(fontFamily: 'Vazirmatn', height: 1.8),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(S.ok,
-                  style: const TextStyle(fontFamily: 'Vazirmatn')),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Future<void> _openPlayPage(BuildContext context) async {
-    final uri = Uri.parse(_playUrl);
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(S.unknownError)),
-        );
-      }
-    }
-  }
-
-  Future<void> _confirmReset(BuildContext context) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(S.resetSettings,
-              style: const TextStyle(fontFamily: 'Vazirmatn')),
-          content: Text(S.resetSettingsQ,
-              style: const TextStyle(fontFamily: 'Vazirmatn')),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(S.cancel,
-                  style: const TextStyle(fontFamily: 'Vazirmatn')),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(S.ok,
-                  style: const TextStyle(fontFamily: 'Vazirmatn')),
-            ),
-          ],
-        );
-      },
-    );
-    if (ok == true) await settings.resetSettings();
   }
 }
 
