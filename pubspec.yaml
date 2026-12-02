@@ -12,7 +12,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  ffmpeg_kit_flutter_full_gpl: ^6.0.3
+  video_compress: ^3.1.4
   file_picker: ^13.4.1
   video_player: ^2.14.1
   share_plus: ^13.3.1
