@@ -27,7 +27,7 @@ class VideoHistoryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(S.savedFiles)),
+      appBar: AppBar(title: Text(S.savedFiles)),
       body: AnimatedBuilder(
         animation: settings,
         builder: (context, _) {
