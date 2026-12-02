@@ -145,8 +145,10 @@ class VideoCompressionController extends ChangeNotifier {
     lastResult = null;
     _cancelRequested = false;
     notifyListeners();
+
     final dir = await _service.getCompressedVideosDirectory();
     var cancelled = false;
+
     for (var i = 0; i < videos.length; i++) {
       currentIndex = i;
       final info = videos[i];
@@ -169,28 +171,36 @@ class VideoCompressionController extends ChangeNotifier {
         // failure here as cancelled if the user pressed cancel.
         if (_cancelRequested) {
           cancelled = true;
+          try {
+            await File(outPath).delete();
+          } catch (_) {}
           break;
         }
         status = CompressionStatus.error;
-        errorMessage = S.couldNotOpenVideo;
+        errorMessage = S.unknownError;
         notifyListeners();
         return;
       }
+      final outFile = File(outPath);
+      final outSize = await outFile.length();
       final model = CompressedVideoModel(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        id: '${DateTime.now().millisecondsSinceEpoch}_$i',
         name: outName,
         path: outPath,
+        originalPath: info.path,
         originalSize: info.size,
-        compressedSize: await File(outPath).length(),
+        compressedSize: outSize,
+        durationMs: info.duration.inMilliseconds,
+        width: info.width,
+        height: info.height,
         createdAt: DateTime.now(),
       );
       await settings.addToHistory(model);
       lastResult = model;
-      if (_cancelRequested) {
-        cancelled = true;
-        break;
-      }
+      progress = 1;
+      notifyListeners();
     }
+
     if (cancelled) {
       status = CompressionStatus.configuring;
       progress = 0;
