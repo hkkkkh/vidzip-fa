@@ -101,11 +101,13 @@ class VideoCompressionService {
       case CompressionMode.fileSize:
         return job.targetBytes;
       case CompressionMode.quick:
-        // Low ≈ 0.70× is evidenced by the original's Play screenshot
-        // (20.7 MB → ~14.5 MB); Medium/High are estimates.
+        // Evidenced by the original on the user's phone:
+        // Low ≈ 0.70× (Play screenshot 20.7 MB → ~14.5 MB),
+        // Medium = 0.50× (user screenshot 154.9 KB → ~77.5 KB).
+        // High is an estimate.
         final factor = switch (job.level) {
           CompressionLevel.low => 0.70,
-          CompressionLevel.medium => 0.40,
+          CompressionLevel.medium => 0.50,
           CompressionLevel.high => 0.25,
         };
         return (info.size * factor).round();
