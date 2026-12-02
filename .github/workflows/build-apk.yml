@@ -71,8 +71,8 @@ jobs:
       - name: Get Flutter dependencies
         run: flutter pub get
 
-      - name: Patch ffmpeg_kit for Flutter v2 embedding
-        run: python3 tools/patch_ffmpeg_kit.py
+      - name: Patch video_compress for AGP 9 / Gradle 9
+        run: python3 tools/patch_video_compress.py
 
       - name: Build release APK (arm64)
         run: flutter build apk --release --split-per-abi --target-platform android-arm64
