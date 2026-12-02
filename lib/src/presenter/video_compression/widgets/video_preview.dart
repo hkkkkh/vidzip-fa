@@ -5,9 +5,11 @@ import '../../../util/format.dart';
 import '../services/video_compression_service.dart';
 import 'video_thumbnail_card.dart';
 
-/// The preview card of the original's compression page: 16:9 thumbnail,
-/// "Preview" label, centre play button and the "20.7 MB → ~ 14.5 MB"
-/// size badge at the bottom corner.
+/// The preview card of the original's compression page: thumbnail in
+/// the VIDEO's own aspect ratio (a portrait video gets a tall preview,
+/// exactly like the original — never forced to 16:9), "Preview" label,
+/// centre play button and the size badge at the bottom corner:
+/// light pill, original size in red, estimated size in dark.
 class VideoPreview extends StatelessWidget {
   final VideoInfo info;
   final int estimatedSize;
@@ -20,12 +22,21 @@ class VideoPreview extends StatelessWidget {
     required this.onPlay,
   });
 
+  /// The video's own aspect ratio, clamped so extremely tall or wide
+  /// videos still lay out sanely.
+  double get _aspectRatio {
+    if (info.width > 0 && info.height > 0) {
+      return (info.width / info.height).clamp(0.4, 2.5);
+    }
+    return 16 / 9;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
       child: AspectRatio(
-        aspectRatio: 16 / 9,
+        aspectRatio: _aspectRatio,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -74,15 +85,29 @@ class VideoPreview extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.black54,
+                  color: Colors.white.withOpacity(0.92),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(
-                  '${formatBytesShort(info.size)} → ~ ${formatBytesShort(estimatedSize)}',
-                  style: const TextStyle(
-                    fontFamily: 'Vazirmatn',
-                    fontSize: 12,
-                    color: Colors.white,
+                child: Text.rich(
+                  TextSpan(
+                    style: const TextStyle(
+                      fontFamily: 'Vazirmatn',
+                      fontSize: 12,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: formatBytesShort(info.size),
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                      const TextSpan(
+                        text: ' → ~ ',
+                        style: TextStyle(color: Colors.black87),
+                      ),
+                      TextSpan(
+                        text: formatBytesShort(estimatedSize),
+                        style: const TextStyle(color: Colors.black87),
+                      ),
+                    ],
                   ),
                 ),
               ),
