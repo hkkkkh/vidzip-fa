@@ -28,7 +28,7 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(S.appName),
+        title: Text(S.appName),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined),
@@ -137,7 +137,7 @@ class _HeroCard extends StatelessWidget {
         children: [
           const _VideoGearIcon(size: 84),
           const SizedBox(height: 24),
-          const Text(
+          Text(
             S.appName,
             style: TextStyle(
               fontFamily: 'Vazirmatn',
