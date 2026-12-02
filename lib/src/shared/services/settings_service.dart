@@ -3,19 +3,23 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../l10n/strings.dart';
 import '../../presenter/video_compression/models/compressed_video_model.dart';
 
 /// Settings + history persistence.
 /// Mirrors the original's SettingsService / SettingsModel keys in spirit:
-/// theme mode and the compressed-videos history list.
+/// theme mode, UI language (fa/en) and the compressed-videos history list.
 class SettingsService extends ChangeNotifier {
   static const _themeKey = 'theme_mode';
+  static const _languageKey = 'language';
   static const _historyKey = 'compressed_videos';
 
   ThemeMode _themeMode = ThemeMode.system;
+  String _language = 'fa';
   List<CompressedVideoModel> _history = [];
 
   ThemeMode get themeMode => _themeMode;
+  String get language => _language;
   List<CompressedVideoModel> get history => List.unmodifiable(_history);
 
   int get totalVideos => _history.length;
@@ -30,6 +34,8 @@ class SettingsService extends ChangeNotifier {
       'dark' => ThemeMode.dark,
       _ => ThemeMode.system,
     };
+    _language = prefs.getString(_languageKey) == 'en' ? 'en' : 'fa';
+    S.setLocale(_language);
     final raw = prefs.getString(_historyKey);
     if (raw != null && raw.isNotEmpty) {
       try {
@@ -39,6 +45,14 @@ class SettingsService extends ChangeNotifier {
         _history = [];
       }
     }
+    notifyListeners();
+  }
+
+  Future<void> setLanguage(String code) async {
+    _language = (code == 'en') ? 'en' : 'fa';
+    S.setLocale(_language);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_languageKey, _language);
     notifyListeners();
   }
 
@@ -93,7 +107,10 @@ class SettingsService extends ChangeNotifier {
   Future<void> resetSettings() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_themeKey);
+    await prefs.remove(_languageKey);
     _themeMode = ThemeMode.system;
+    _language = 'fa';
+    S.setLocale(_language);
     notifyListeners();
   }
 
