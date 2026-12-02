@@ -1,7 +1,9 @@
 import '../l10n/strings.dart';
 
 /// Persian digits and full unit words (بایت/کیلوبایت/مگابایت/گیگابایت).
+/// In the English locale digits and units stay Latin.
 String faDigits(String input) {
+  if (S.locale != 'fa') return input;
   const en = '0123456789.';
   const fa = '۰۱۲۳۴۵۶۷۸۹٫';
   final out = StringBuffer();
