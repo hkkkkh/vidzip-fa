@@ -34,9 +34,9 @@ class CompressionJob {
 
   const CompressionJob({
     required this.mode,
-    this.level = CompressionLevel.low,
-    this.outHeight = 720,
-    this.targetBytes = 16 * 1024 * 1024,
+    this.level = CompressionLevel.high,
+    this.outHeight = 1080,
+    this.targetBytes = 25 * 1024 * 1024,
   });
 
   CompressionJob copyWith({
@@ -114,6 +114,42 @@ class VideoCompressionService {
       case CompressionMode.resolution:
         final scale = _scaleFactor(info.height, job.outHeight);
         return (info.size * scale * 0.55).round();
+    }
+  }
+
+  /// Measures the real output size of a short sample of the video
+  /// with the job's quality (first [sampleMs] milliseconds, same
+  /// engine). The caller extrapolates to the full duration, so the
+  /// shown size is measured from the actual encoder and the actual
+  /// video — not a fixed factor. Returns null on any failure; the
+  /// caller then falls back to [estimateSize].
+  Future<int?> probeSampleBytes({
+    required VideoInfo info,
+    required CompressionJob job,
+    int sampleMs = 3000,
+  }) async {
+    final quality = _qualitiesFor(job).first;
+    try {
+      final result = await VideoCompress.compressVideo(
+        info.path,
+        quality: quality,
+        deleteOrigin: false,
+        includeAudio: true,
+        startTime: 0,
+        duration: sampleMs,
+      );
+      if (result == null || result.isCancel == true) return null;
+      final src = result.path;
+      if (src == null || src.isEmpty) return null;
+      final srcFile = File(src);
+      if (!await srcFile.exists()) return null;
+      final size = await srcFile.length();
+      try {
+        await srcFile.delete();
+      } catch (_) {}
+      return size;
+    } catch (_) {
+      return null;
     }
   }
 
