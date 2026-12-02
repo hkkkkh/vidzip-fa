@@ -124,6 +124,7 @@ class SettingsPage extends StatelessWidget {
       },
     );
   }
+
 }
 
 class _SectionHeader extends StatelessWidget {
@@ -163,6 +164,7 @@ class _Row extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onTap;
   final bool showChevron;
+
   const _Row({
     required this.icon,
     required this.title,
@@ -176,20 +178,23 @@ class _Row extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final iconColor = isDark ? Colors.white70 : Colors.black54;
     final titleColor = isDark ? Colors.white : Colors.black87;
-    final subColor = isDark ? Colors.white60 : Colors.black54;
+    final subColor = isDark ? Colors.white54 : Colors.black54;
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(
           children: [
             SizedBox(
               width: 40,
-              child: IconTheme(
-                data: IconThemeData(color: iconColor, size: 26),
-                child: icon,
+              child: Center(
+                child: IconTheme(
+                  data: IconThemeData(color: iconColor, size: 26),
+                  child: icon,
+                ),
               ),
             ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,11 +204,11 @@ class _Row extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: 'Vazirmatn',
                       fontSize: 16,
-                      fontWeight: FontWeight.w500,
                       color: titleColor,
                     ),
                   ),
-                  if (subtitle != null)
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
                     Text(
                       subtitle!,
                       style: TextStyle(
@@ -212,6 +217,7 @@ class _Row extends StatelessWidget {
                         color: subColor,
                       ),
                     ),
+                  ],
                 ],
               ),
             ),
@@ -219,7 +225,9 @@ class _Row extends StatelessWidget {
               Icon(
                 Icons.arrow_forward_ios,
                 size: 16,
-                color: iconColor,
+                color: isDark
+                    ? Colors.white.withOpacity(0.6)
+                    : Colors.black45,
               ),
           ],
         ),
@@ -228,14 +236,14 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// The original's Theme row icon: a settings gear with a small "A"
-/// badge, as in the original's appearance row.
+/// The original's Theme row icon: a badge/rosette with the letter "A".
 class _BadgeAIcon extends StatelessWidget {
   const _BadgeAIcon();
 
   @override
   Widget build(BuildContext context) {
-    final color = IconTheme.of(context).color ?? Colors.white70;
+    final color =
+        IconTheme.of(context).color ?? Colors.white70;
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -245,8 +253,8 @@ class _BadgeAIcon extends StatelessWidget {
           style: TextStyle(
             fontFamily: 'Vazirmatn',
             fontSize: 11,
-            fontWeight: FontWeight.bold,
-            color: color,
+            fontWeight: FontWeight.w700,
+            color: color.withOpacity(0.85),
           ),
         ),
       ],
