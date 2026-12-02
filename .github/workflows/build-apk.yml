@@ -79,7 +79,7 @@ jobs:
 
       - name: Verify APK
         run: |
-          APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          APK=build/app/outputs/flutter-apk/app-release.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -p 4 "$APK"
