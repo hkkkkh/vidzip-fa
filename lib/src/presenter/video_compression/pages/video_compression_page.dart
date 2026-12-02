@@ -30,9 +30,7 @@ class VideoCompressionPage extends StatefulWidget {
   State<VideoCompressionPage> createState() => _VideoCompressionPageState();
 }
 
-class _VideoCompressionPageState extends State<VideoCompressionPage>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabs;
+class _VideoCompressionPageState extends State<VideoCompressionPage> {
   bool _progressShown = false;
   bool _resultShown = false;
 
@@ -41,26 +39,10 @@ class _VideoCompressionPageState extends State<VideoCompressionPage>
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(
-      length: 3,
-      vsync: this,
-      initialIndex: switch (c.job.mode) {
-        CompressionMode.quick => 0,
-        CompressionMode.fileSize => 1,
-        CompressionMode.resolution => 2,
-      },
-    );
-    _tabs.addListener(_onTab);
     c.addListener(_onControllerChanged);
   }
 
-  void _onTab() {
-    if (!_tabs.indexIsChanging) {
-      final mode = CompressionMode.values[_tabs.index];
-      if (mode != c.job.mode) c.setJob(c.job.copyWith(mode: mode));
-    }
-  }
-
+  
   void _onControllerChanged() {
     if (c.status == CompressionStatus.loading && !_progressShown) {
       _progressShown = true;
@@ -88,7 +70,6 @@ class _VideoCompressionPageState extends State<VideoCompressionPage>
 
   @override
   void dispose() {
-    _tabs.removeListener(_onTab);
     c.removeListener(_onControllerChanged);
     super.dispose();
   }
@@ -101,7 +82,7 @@ class _VideoCompressionPageState extends State<VideoCompressionPage>
         final video = c.currentVideo;
         if (video == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text(S.appName)),
+            appBar: AppBar(title: Text(S.appName)),
             body: Center(
               child: Text(S.couldNotOpenVideo,
                   style: const TextStyle(fontFamily: 'Vazirmatn')),
@@ -109,7 +90,7 @@ class _VideoCompressionPageState extends State<VideoCompressionPage>
           );
         }
         return Scaffold(
-          appBar: AppBar(title: const Text(S.appName)),
+          appBar: AppBar(title: Text(S.appName)),
           body: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: Column(
@@ -125,17 +106,9 @@ class _VideoCompressionPageState extends State<VideoCompressionPage>
                   onPlay: () => _openPlayer(video.path),
                 ),
                 const SizedBox(height: 16),
-                TabBar(
-                  controller: _tabs,
-                  onTap: (i) {
-                    final mode = CompressionMode.values[i];
-                    c.setJob(c.job.copyWith(mode: mode));
-                  },
-                  tabs: const [
-                    Tab(text: S.quickCompress),
-                    Tab(text: S.fileSizeTab),
-                    Tab(text: S.resolutionTab),
-                  ],
+                _ModeTabs(
+                  mode: c.job.mode,
+                  onChanged: (m) => c.setJob(c.job.copyWith(mode: m)),
                 ),
                 const SizedBox(height: 16),
                 _buildTabContent(),
@@ -457,6 +430,68 @@ class _BatchStrip extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// The three mode tabs (Quick / File size / Resolution), same look as the
+/// original's TabBar: labels in a row, selected one green with a green
+/// underline. Plain tap row on purpose — no animation controller — so the
+/// options can never fail to draw.
+class _ModeTabs extends StatelessWidget {
+  final CompressionMode mode;
+  final ValueChanged<CompressionMode> onChanged;
+  const _ModeTabs({required this.mode, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = {
+      CompressionMode.quick: S.quickCompress,
+      CompressionMode.fileSize: S.fileSizeTab,
+      CompressionMode.resolution: S.resolutionTab,
+    };
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: CompressionMode.values.map((m) {
+            final selected = m == mode;
+            return Expanded(
+              child: InkWell(
+                onTap: () => onChanged(m),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Text(
+                    labels[m]!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Vazirmatn',
+                      fontSize: 15,
+                      fontWeight:
+                          selected ? FontWeight.bold : FontWeight.normal,
+                      color: selected
+                          ? AppColors.brand
+                          : Theme.of(context).textTheme.bodyMedium?.color,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+        Row(
+          children: CompressionMode.values.map((m) {
+            return Expanded(
+              child: Container(
+                height: 2,
+                color: m == mode
+                    ? AppColors.brand
+                    : Theme.of(context).dividerColor,
+              ),
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 }
