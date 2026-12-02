@@ -29,11 +29,12 @@ class MyApp extends StatelessWidget {
     return AnimatedBuilder(
       animation: settings,
       builder: (context, _) {
+        S.setLocale(settings.language);
         return MaterialApp(
           title: S.appName,
           debugShowCheckedModeBanner: false,
-          locale: const Locale('fa'),
-          supportedLocales: const [Locale('fa')],
+          locale: Locale(settings.language),
+          supportedLocales: const [Locale('fa'), Locale('en')],
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
